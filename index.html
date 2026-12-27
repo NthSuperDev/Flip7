@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Flip 7 — Poängräknare</title>
+    <title>Flip 7</title>
     <!-- Ikon för iPhone / iOS -->
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
 
@@ -12,6 +12,13 @@
 
     <!-- Vanlig favicon i webbläsarfliken -->
     <link rel="icon" type="image/png" href="apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Flip 7">
+    <meta name="theme-color" content="#007d85">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23007d85'/%3E%3Crect x='26' y='26' width='460' height='460' rx='92' fill='%2393d5dc' stroke='%231d2144' stroke-width='16'/%3E%3Crect x='46' y='46' width='420' height='420' rx='74' fill='none' stroke='%23fbd234' stroke-width='16'/%3E%3Cg transform='translate(256,210)'%3E%3Crect x='-28' y='-95' width='56' height='84' rx='10' fill='%23e75343' stroke='%231d2144' stroke-width='8' transform='rotate(-30)'/%3E%3Crect x='-28' y='-95' width='56' height='84' rx='10' fill='%2370a9d6' stroke='%231d2144' stroke-width='8' transform='rotate(-15)'/%3E%3Crect x='-28' y='-95' width='56' height='84' rx='10' fill='%23fbd234' stroke='%231d2144' stroke-width='8' transform='rotate(0)'/%3E%3Crect x='-28' y='-95' width='56' height='84' rx='10' fill='%23fcf7e6' stroke='%231d2144' stroke-width='8' transform='rotate(15)'/%3E%3Crect x='-28' y='-95' width='56' height='84' rx='10' fill='%23a7d136' stroke='%231d2144' stroke-width='8' transform='rotate(30)'/%3E%3C/g%3E%3Cg transform='translate(256,332) rotate(-3)'%3E%3Crect x='-175' y='-58' width='350' height='116' rx='26' fill='%23fcf7e6' stroke='%231d2144' stroke-width='14'/%3E%3Ctext x='0' y='26' text-anchor='middle' font-family='Arial Black, sans-serif' font-weight='900' font-size='82' fill='%23fbd234' stroke='%231d2144' stroke-width='7' paint-order='stroke'%3EFLIP 7%3C/text%3E%3C/g%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="icon.png">
+    <link id="appleTouchIcon" rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%23007d85'/%3E%3Crect x='24' y='24' width='464' height='464' rx='84' fill='%2393d5dc' stroke='%231d2144' stroke-width='16'/%3E%3Crect x='46' y='46' width='420' height='420' rx='66' fill='none' stroke='%23fbd234' stroke-width='16'/%3E%3Cg transform='translate(256,210)'%3E%3Crect x='-28' y='-95' width='56' height='84' rx='10' fill='%23e75343' stroke='%231d2144' stroke-width='8' transform='rotate(-30)'/%3E%3Crect x='-28' y='-95' width='56' height='84' rx='10' fill='%2370a9d6' stroke='%231d2144' stroke-width='8' transform='rotate(-15)'/%3E%3Crect x='-28' y='-95' width='56' height='84' rx='10' fill='%23fbd234' stroke='%231d2144' stroke-width='8' transform='rotate(0)'/%3E%3Crect x='-28' y='-95' width='56' height='84' rx='10' fill='%23fcf7e6' stroke='%231d2144' stroke-width='8' transform='rotate(15)'/%3E%3Crect x='-28' y='-95' width='56' height='84' rx='10' fill='%23a7d136' stroke='%231d2144' stroke-width='8' transform='rotate(30)'/%3E%3C/g%3E%3Cg transform='translate(256,332) rotate(-3)'%3E%3Crect x='-175' y='-58' width='350' height='116' rx='26' fill='%23fcf7e6' stroke='%231d2144' stroke-width='14'/%3E%3Ctext x='0' y='26' text-anchor='middle' font-family='Arial Black, sans-serif' font-weight='900' font-size='82' fill='%23fbd234' stroke='%231d2144' stroke-width='7' paint-order='stroke'%3EFLIP 7%3C/text%3E%3C/g%3E%3C/svg%3E">
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <style>
@@ -790,6 +797,33 @@
             flip3Remaining: 0
         };
 
+        // Beräknar poäng utifrån en given uppsättning siffror och modifikatorer
+        function computePointsFromSets(numbersSet, modifiersSet) {
+            let numSum = 0;
+            numbersSet.forEach(n => numSum += n);
+
+            const hasX2 = modifiersSet.has('x2');
+            const hasFlip7 = numbersSet.size >= 7;
+            const multipliedSum = hasX2 ? numSum * 2 : numSum;
+
+            let bonusPoints = 0;
+            MODIFIERS.forEach(m => {
+                if (m.id === 'flip7') {
+                    if (hasFlip7) bonusPoints += m.val;
+                } else if (m.val && modifiersSet.has(m.id)) {
+                    bonusPoints += m.val;
+                }
+            });
+
+            return {
+                numSum,
+                hasX2,
+                hasFlip7,
+                bonusPoints,
+                total: multipliedSum + bonusPoints
+            };
+        }
+
         // --- ENKEL RETRO-LJUDMOTOR (WEB AUDIO API) ---
         let audioCtx = null;
         function playSfx(type) {
@@ -1161,7 +1195,8 @@
 
                 let statusBadge = `<span class="text-[11px] font-extrabold bg-white border-2 border-[#1d2144] px-2.5 py-1 rounded-xl text-[#1d2144]/70">Välj kort →</span>`;
                 if (p.roundStatus === 'done') {
-                    statusBadge = `<span class="text-xs font-black bg-[#a7d136] border-2 border-[#1d2144] px-2.5 py-1 rounded-xl text-[#1d2144] shadow-[0_2px_0_#1d2144]">+${p.roundScore} p</span>`;
+                    const frozenTag = (p.actions && p.actions.includes('freeze')) ? ' ❄️ LÅST' : '';
+                    statusBadge = `<span class="text-xs font-black bg-[#a7d136] border-2 border-[#1d2144] px-2.5 py-1 rounded-xl text-[#1d2144] shadow-[0_2px_0_#1d2144]">+${p.roundScore} p${frozenTag}</span>`;
                 } else if (p.roundStatus === 'bust') {
                     statusBadge = `<span class="text-xs font-black bg-[#e75343] border-2 border-[#1d2144] px-2.5 py-1 rounded-xl text-white shadow-[0_2px_0_#1d2144]">💥 BUST</span>`;
                 }
@@ -1241,6 +1276,7 @@
         function renderCalculatorView() {
             const player = state.players[state.activePlayerIndex];
             const bg = PLAYER_COLORS[player.colorIndex % PLAYER_COLORS.length];
+            const isFrozen = (player.actions || []).includes('freeze') && player.roundStatus === 'done';
 
             const avatar = document.getElementById('calcPlayerAvatar');
             avatar.textContent = player.name.charAt(0).toUpperCase();
@@ -1268,6 +1304,14 @@
             }).join('');
 
             updateCalculatorUI();
+
+            // Lås kortknapparna om spelaren redan har blivit fryst och fått poängen inlåsta för rundan
+            const allCardButtons = document.querySelectorAll('#numberCardsGrid button, #modifierCardsGrid button, #actionCardsGrid button');
+            allCardButtons.forEach(btn => {
+                btn.disabled = isFrozen;
+                btn.style.opacity = isFrozen ? '0.6' : '';
+                btn.style.pointerEvents = isFrozen ? 'none' : '';
+            });
         }
 
         function switchToPlayer(index) {
@@ -1314,12 +1358,16 @@
 
         function toggleActionCard(actId) {
             if (actId === 'freeze') {
-                currentCalc.actions.add('freeze');
-                currentCalc.flip3Remaining = 0;
-                playSfx('freeze');
-                showEventToast('❄️ FREEZE! Poängen låsta!', '#7dd3fc', '#1d2144');
+                if (currentCalc.actions.has('freeze')) {
+                    currentCalc.actions.delete('freeze');
+                    showEventToast('❄️ Freeze borttagen', '#fcf7e6', '#1d2144');
+                } else {
+                    currentCalc.actions.add('freeze');
+                    currentCalc.flip3Remaining = 0;
+                    playSfx('freeze');
+                    showEventToast('❄️ FREEZE! Markera kort & spara', '#7dd3fc', '#1d2144');
+                }
                 updateCalculatorUI();
-                setTimeout(() => savePlayerRoundAndNext(), 260);
                 return;
             }
 
@@ -1485,13 +1533,22 @@
                 target.actions = Array.from(actions);
                 playSfx('save');
             } else if (actionId === 'freeze') {
+                // Frys spelaren: lås nuvarande poäng för rundan och markera som klar så inga fler poäng kan läggas till
                 const actions = new Set(target.actions || []);
                 actions.add('freeze');
                 target.actions = Array.from(actions);
-                if (target.roundStatus === 'pending') {
+                target.flip3Remaining = 0;
+
+                if (target.roundStatus !== 'bust') {
+                    const numSet = new Set(target.cards || []);
+                    const modSet = new Set((target.modifiers || []).filter(m => m !== 'flip7'));
+                    const lockedCalc = computePointsFromSets(numSet, modSet);
+                    target.roundScore = lockedCalc.total;
                     target.roundStatus = 'done';
                 }
+
                 playSfx('freeze');
+                showEventToast(`❄️ ${target.name} FRYST (${target.roundScore} p låsta)!`, '#7dd3fc', '#1d2144');
             } else if (actionId === 'flip3') {
                 const actions = new Set(target.actions || []);
                 actions.add('flip3');
@@ -1505,6 +1562,11 @@
         }
 
         function clearCurrentCalc() {
+            const player = state.players[state.activePlayerIndex];
+            if (player && (player.actions || []).includes('freeze') && player.roundStatus === 'done') {
+                showEventToast('❄️ Fryst spelares poäng är låsta för rundan', '#7dd3fc', '#1d2144');
+                return;
+            }
             currentCalc.numbers.clear();
             currentCalc.modifiers.clear();
             currentCalc.actions.clear();
@@ -1514,33 +1576,13 @@
         }
 
         function calculateCurrentPoints() {
-            let numSum = 0;
-            currentCalc.numbers.forEach(n => numSum += n);
-
-            const hasX2 = currentCalc.modifiers.has('x2');
-            const hasFlip7 = currentCalc.numbers.size >= 7;
-            let multipliedSum = hasX2 ? numSum * 2 : numSum;
-
-            let bonusPoints = 0;
-            MODIFIERS.forEach(m => {
-                if (m.id === 'flip7') {
-                    if (hasFlip7) bonusPoints += m.val;
-                } else if (m.val && currentCalc.modifiers.has(m.id)) {
-                    bonusPoints += m.val;
-                }
-            });
-
-            return {
-                numSum,
-                hasX2,
-                hasFlip7,
-                bonusPoints,
-                total: multipliedSum + bonusPoints
-            };
+            return computePointsFromSets(currentCalc.numbers, currentCalc.modifiers);
         }
 
         function updateCalculatorUI() {
             const calc = calculateCurrentPoints();
+            const player = state.players[state.activePlayerIndex];
+            const isFrozenLocked = Boolean(player && (player.actions || []).includes('freeze') && player.roundStatus === 'done');
 
             for (let i = 0; i <= 12; i++) {
                 const btn = document.getElementById(`num-btn-${i}`);
@@ -1607,7 +1649,9 @@
             }
 
             const formulaEl = document.getElementById('calcFormulaText');
-            if (currentCalc.flip3Remaining > 0) {
+            if (isFrozenLocked) {
+                formulaEl.textContent = `❄️ Fryst! ${player.roundScore} poäng låsta för rundan`;
+            } else if (currentCalc.flip3Remaining > 0) {
                 formulaEl.textContent = `🃏 Klicka i ${currentCalc.flip3Remaining} kort till (eller Bust)`;
             } else if (currentCalc.numbers.size === 0 && currentCalc.modifiers.size === 0) {
                 formulaEl.textContent = 'Tryck på korten spelaren har';
@@ -1654,6 +1698,10 @@
         function saveCurrentPlayerSilently() {
             if (state.activePlayerIndex === null || !state.players[state.activePlayerIndex]) return;
             const player = state.players[state.activePlayerIndex];
+            if ((player.actions || []).includes('freeze') && player.roundStatus === 'done') {
+                saveState();
+                return;
+            }
             const calc = calculateCurrentPoints();
 
             player.cards = Array.from(currentCalc.numbers);
@@ -1673,6 +1721,13 @@
         }
 
         function savePlayerRoundAndNext() {
+            const activePlayer = state.players[state.activePlayerIndex];
+            if (activePlayer && (activePlayer.actions || []).includes('freeze') && activePlayer.roundStatus === 'done') {
+                playSfx('save');
+                advanceToNextOrList();
+                return;
+            }
+
             if (currentCalc.flip3Remaining > 0) {
                 showModal(
                     '🃏 Flip 3 pågår!',
@@ -1962,11 +2017,86 @@
         }
 
         function init() {
+            generateAppIcon();
             loadState();
             updateSoundButton();
             buildKeypadButtons();
             setupSwipeGestures();
             renderAll();
+        }
+
+        function generateAppIcon() {
+            try {
+                const canvas = document.createElement('canvas');
+                canvas.width = 512;
+                canvas.height = 512;
+                const ctx = canvas.getContext('2d');
+
+                // Bakgrund & ramar
+                ctx.fillStyle = '#007d85';
+                ctx.fillRect(0, 0, 512, 512);
+
+                ctx.fillStyle = '#93d5dc';
+                ctx.strokeStyle = '#1d2144';
+                ctx.lineWidth = 16;
+                ctx.beginPath();
+                ctx.roundRect(24, 24, 464, 464, 90);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.strokeStyle = '#fbd234';
+                ctx.lineWidth = 14;
+                ctx.beginPath();
+                ctx.roundRect(44, 44, 424, 424, 72);
+                ctx.stroke();
+
+                // Solfjäder av 5 kort
+                const cardColors = ['#e75343', '#70a9d6', '#fbd234', '#fcf7e6', '#a7d136'];
+                const angles = [-32, -16, 0, 16, 32];
+                angles.forEach((deg, idx) => {
+                    ctx.save();
+                    ctx.translate(256, 230);
+                    ctx.rotate((deg * Math.PI) / 180);
+                    ctx.fillStyle = cardColors[idx];
+                    ctx.strokeStyle = '#1d2144';
+                    ctx.lineWidth = 8;
+                    ctx.beginPath();
+                    ctx.roundRect(-30, -110, 60, 95, 12);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.restore();
+                });
+
+                // FLIP 7-banderoll
+                ctx.save();
+                ctx.translate(256, 330);
+                ctx.rotate((-3 * Math.PI) / 180);
+                ctx.fillStyle = '#1d2144';
+                ctx.beginPath();
+                ctx.roundRect(-182, -52, 364, 124, 28);
+                ctx.fill();
+
+                ctx.fillStyle = '#fcf7e6';
+                ctx.strokeStyle = '#1d2144';
+                ctx.lineWidth = 12;
+                ctx.beginPath();
+                ctx.roundRect(-182, -62, 364, 120, 28);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.font = '900 84px "Fredoka", "Arial Black", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.lineWidth = 14;
+                ctx.strokeStyle = '#1d2144';
+                ctx.strokeText('FLIP 7', 0, 2);
+                ctx.fillStyle = '#fbd234';
+                ctx.fillText('FLIP 7', 0, 2);
+                ctx.restore();
+
+                const appleLink = document.getElementById('appleTouchIcon');
+                if (appleLink) appleLink.href = canvas.toDataURL('image/png');
+            } catch (e) {}
         }
 
         window.addEventListener('DOMContentLoaded', init);
