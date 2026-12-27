@@ -1,0 +1,1967 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Flip 7 — Poängräknare</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --teal-bg: #007d85;
+            --ice-blue: #93d5dc;
+            --cream: #fcf7e6;
+            --navy: #1d2144;
+            --yellow: #fbd234;
+            --coral: #e75343;
+            --sky: #70a9d6;
+            --lime: #a7d136;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--teal-bg);
+            background-image:
+                radial-gradient(circle at 50% -10%, rgba(147, 213, 220, 0.55) 0%, transparent 55%),
+                radial-gradient(circle at 15% 85%, rgba(251, 210, 52, 0.14) 0%, transparent 45%),
+                radial-gradient(circle at 85% 75%, rgba(231, 83, 67, 0.14) 0%, transparent 45%),
+                repeating-linear-gradient(45deg, rgba(29, 33, 68, 0.045) 0px, rgba(29, 33, 68, 0.045) 2px, transparent 2px, transparent 10px);
+            color: var(--navy);
+            min-height: 100dvh;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            overflow-x: hidden;
+        }
+
+        .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        /* Autentisk Art Deco-ram inspirerad av Flip 7-asken */
+        .art-deco-box {
+            background: linear-gradient(180deg, #b5e6eb 0%, #86ccd4 100%);
+            border: 3.5px solid var(--navy);
+            box-shadow:
+                0 10px 0 var(--navy),
+                inset 0 0 0 5px var(--yellow),
+                inset 0 0 0 8.5px var(--navy),
+                inset 0 0 0 12px var(--cream),
+                inset 0 0 0 14.5px var(--navy);
+            position: relative;
+        }
+
+        .deco-medallion-top {
+            position: absolute;
+            top: -3px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 84px;
+            height: 22px;
+            background: var(--coral);
+            border: 3px solid var(--navy);
+            border-top: none;
+            border-bottom-left-radius: 999px;
+            border-bottom-right-radius: 999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 -4px 0 var(--cream);
+            z-index: 5;
+        }
+
+        .deco-medallion-bottom {
+            position: absolute;
+            bottom: -3px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 84px;
+            height: 22px;
+            background: var(--coral);
+            border: 3px solid var(--navy);
+            border-bottom: none;
+            border-top-left-radius: 999px;
+            border-top-right-radius: 999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 4px 0 var(--cream);
+            z-index: 5;
+        }
+
+        /* Retro Box-inspirerade kort och paneler med extra djup */
+        .retro-panel {
+            background: linear-gradient(180deg, #fffdf6 0%, var(--cream) 100%);
+            border: 3px solid var(--navy);
+            box-shadow: 0 6px 0 var(--navy), inset 0 0 0 3px #f3e7c3, inset 0 2px 0 rgba(255, 255, 255, 0.95);
+        }
+
+        .retro-panel-teal {
+            background: linear-gradient(180deg, #ace3e9 0%, var(--ice-blue) 100%);
+            border: 3px solid var(--navy);
+            box-shadow: 0 6px 0 var(--navy), inset 0 0 0 2px rgba(255, 255, 255, 0.55);
+        }
+
+        /* Spelkorts-knappar med glans och taktil 3D-känsla */
+        .game-card {
+            background: linear-gradient(165deg, #ffffff 0%, var(--cream) 100%);
+            border: 2.5px solid var(--navy);
+            box-shadow: 0 4px 0 var(--navy), inset 0 1.5px 0 rgba(255, 255, 255, 0.95);
+            transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.15s ease, box-shadow 0.15s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .game-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -120%;
+            width: 60%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.7), transparent);
+            transform: skewX(-22deg);
+            transition: left 0.45s ease;
+            pointer-events: none;
+        }
+
+        .game-card:active {
+            transform: translateY(2.5px);
+            box-shadow: 0 1px 0 var(--navy);
+        }
+
+        .game-card.selected-num {
+            background: linear-gradient(180deg, #ffea85 0%, var(--yellow) 100%);
+            color: var(--navy);
+            transform: translateY(-4px) scale(1.03);
+            box-shadow: 0 7px 0 var(--navy), 0 10px 16px rgba(29, 33, 68, 0.28);
+        }
+
+        .game-card.selected-num::after,
+        .game-card.selected-flip7::after,
+        .game-card.selected-mod::after {
+            left: 145%;
+        }
+
+        .game-card.selected-mod {
+            background: linear-gradient(180deg, #b5dcff 0%, var(--sky) 100%);
+            color: var(--navy);
+            transform: translateY(-4px) scale(1.03);
+            box-shadow: 0 7px 0 var(--navy), 0 10px 16px rgba(29, 33, 68, 0.28);
+        }
+
+        .game-card.selected-flip7 {
+            background: linear-gradient(135deg, #e4ff9e 0%, var(--lime) 45%, #76b818 100%);
+            color: var(--navy);
+            transform: translateY(-4px) scale(1.04);
+            box-shadow: 0 7px 0 var(--navy), 0 0 22px rgba(167, 209, 54, 0.95);
+            animation: flip7Pulse 1.3s ease-in-out infinite;
+        }
+
+        @keyframes flip7Pulse {
+            0%, 100% { box-shadow: 0 7px 0 var(--navy), 0 0 14px rgba(167, 209, 54, 0.75); }
+            50% { box-shadow: 0 7px 0 var(--navy), 0 0 28px rgba(251, 210, 52, 1); }
+        }
+
+        .game-card.selected-action {
+            background: linear-gradient(180deg, #c084fc 0%, #9333ea 100%);
+            color: #ffffff;
+            transform: translateY(-4px) scale(1.03);
+            box-shadow: 0 7px 0 var(--navy), 0 10px 16px rgba(147, 51, 234, 0.35);
+        }
+
+        .game-card.selected-freeze {
+            background: linear-gradient(180deg, #7dd3fc 0%, #38bdf8 100%);
+            color: var(--navy);
+            transform: translateY(-4px) scale(1.03);
+            box-shadow: 0 7px 0 var(--navy), 0 10px 16px rgba(56, 189, 248, 0.38);
+        }
+
+        /* Mini-hand kort som poppar in när du väljer kort */
+        .hand-card-pop {
+            animation: handCardIn 0.22s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+        @keyframes handCardIn {
+            0% { transform: translateY(10px) scale(0.5) rotate(-8deg); opacity: 0; }
+            100% { transform: translateY(0) scale(1) rotate(0deg); opacity: 1; }
+        }
+
+        /* Flytande poäng-toast vid händelser */
+        .floating-banner {
+            animation: bannerDrop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+        @keyframes bannerDrop {
+            0% { transform: translate(-50%, -24px) scale(0.85); opacity: 0; }
+            100% { transform: translate(-50%, 0) scale(1); opacity: 1; }
+        }
+
+        .retro-panel-teal {
+            background: linear-gradient(180deg, #a7e1e7 0%, var(--ice-blue) 100%);
+            border: 3px solid var(--navy);
+            box-shadow: 0 6px 0 var(--navy), inset 0 0 0 2px rgba(255, 255, 255, 0.45);
+        }
+
+        .retro-gold-frame {
+            border: 3px solid var(--navy);
+            box-shadow: 0 8px 0 var(--navy), inset 0 0 0 5px var(--yellow), inset 0 0 0 8px var(--navy);
+        }
+
+        /* Spelkorts-knappar med glans och taktil 3D-känsla */
+        .game-card {
+            background: linear-gradient(165deg, #ffffff 0%, var(--cream) 100%);
+            border: 2.5px solid var(--navy);
+            box-shadow: 0 3.5px 0 var(--navy), inset 0 1.5px 0 rgba(255, 255, 255, 0.95);
+            transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.14s ease, box-shadow 0.14s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .game-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 55%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+            transform: skewX(-20deg);
+            transition: left 0.4s ease;
+            pointer-events: none;
+        }
+
+        .game-card:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 var(--navy);
+        }
+
+        .game-card.selected-num {
+            background: linear-gradient(180deg, #ffe875 0%, var(--yellow) 100%);
+            color: var(--navy);
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 7px 0 var(--navy), 0 10px 14px rgba(29, 33, 68, 0.25);
+        }
+
+        .game-card.selected-num::after,
+        .game-card.selected-flip7::after {
+            left: 140%;
+        }
+
+        .game-card.selected-mod {
+            background: linear-gradient(180deg, #a5d4ff 0%, var(--sky) 100%);
+            color: var(--navy);
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 7px 0 var(--navy), 0 10px 14px rgba(29, 33, 68, 0.25);
+        }
+
+        .game-card.selected-flip7 {
+            background: linear-gradient(135deg, #d9f99d 0%, var(--lime) 50%, #84cc16 100%);
+            color: var(--navy);
+            transform: translateY(-4px) scale(1.03);
+            box-shadow: 0 7px 0 var(--navy), 0 0 18px rgba(167, 209, 54, 0.85);
+            animation: flip7Pulse 1.4s ease-in-out infinite;
+        }
+
+        @keyframes flip7Pulse {
+            0%, 100% { box-shadow: 0 7px 0 var(--navy), 0 0 12px rgba(167, 209, 54, 0.65); }
+            50% { box-shadow: 0 7px 0 var(--navy), 0 0 24px rgba(251, 210, 52, 0.95); }
+        }
+
+        .game-card.selected-action {
+            background: linear-gradient(180deg, #c084fc 0%, #9333ea 100%);
+            color: #ffffff;
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 7px 0 var(--navy), 0 10px 14px rgba(147, 51, 234, 0.3);
+        }
+
+        .game-card.selected-freeze {
+            background: linear-gradient(180deg, #7dd3fc 0%, #38bdf8 100%);
+            color: var(--navy);
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 7px 0 var(--navy), 0 10px 14px rgba(56, 189, 248, 0.35);
+        }
+
+        /* Frost-effekt när en spelare är fryst */
+        .frosted-card {
+            background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%) !important;
+            border-color: #0284c7 !important;
+        }
+
+        /* Taktila retro-knappar */
+        .btn-retro {
+            border: 3px solid var(--navy);
+            box-shadow: 0 4.5px 0 var(--navy), inset 0 1.5px 0 rgba(255, 255, 255, 0.45);
+            transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.12s ease;
+        }
+
+        .btn-retro:hover:not(:disabled) {
+            filter: brightness(1.04);
+        }
+
+        .btn-retro:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 1.5px 0 var(--navy);
+        }
+
+        .btn-retro:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        /* 3D FLIP 7 logotyp */
+        .flip7-logo-text {
+            font-family: 'Fredoka', sans-serif;
+            color: var(--yellow);
+            -webkit-text-stroke: 2px var(--navy);
+            text-shadow: 3px 3px 0 var(--navy);
+            letter-spacing: 0.03em;
+        }
+
+        /* Mjuk svävande animation på startskärmens kortsamling */
+        .fan-float {
+            animation: fanFloat 3.4s ease-in-out infinite;
+        }
+        @keyframes fanFloat {
+            0%, 100% { transform: translateY(0px) scale(1); }
+            50% { transform: translateY(-5px) scale(1.03); }
+        }
+
+        /* Långsamt roterande solstrålar bakom FLIP 7-loggan */
+        .sunburst-spin {
+            background: repeating-conic-gradient(
+                from 0deg,
+                rgba(255, 255, 255, 0.28) 0deg 12deg,
+                rgba(251, 210, 52, 0.14) 12deg 24deg
+            );
+            animation: slowSpin 38s linear infinite;
+        }
+        @keyframes slowSpin {
+            from { transform: translate(-50%, -50%) rotate(0deg); }
+            to { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+
+        /* Glimrande stjärnor */
+        .twinkle-star {
+            animation: twinkle 2.4s ease-in-out infinite;
+        }
+        .twinkle-star-delay {
+            animation: twinkle 2.4s ease-in-out 1.2s infinite;
+        }
+        @keyframes twinkle {
+            0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.9; }
+            50% { transform: scale(1.35) rotate(18deg); opacity: 1; }
+        }
+
+        /* Glans-svep över FLIP 7-banderollen */
+        .hero-banner-shine {
+            position: relative;
+            overflow: hidden;
+        }
+        .hero-banner-shine::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -130%;
+            width: 55%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
+            transform: skewX(-22deg);
+            animation: heroShine 4.5s ease-in-out infinite;
+            pointer-events: none;
+        }
+        @keyframes heroShine {
+            0%, 60% { left: -130%; }
+            100% { left: 150%; }
+        }
+
+        /* Poäng-pop när summan ändras */
+        .score-pop {
+            animation: scorePop 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        @keyframes scorePop {
+            0% { transform: scale(0.86); }
+            60% { transform: scale(1.12); }
+            100% { transform: scale(1); }
+        }
+
+        /* Svep-animationer */
+        .swipe-transition {
+            transition: transform 0.18s ease-out, opacity 0.18s ease-out;
+        }
+        .slide-out-left { transform: translateX(-35px); opacity: 0.3; }
+        .slide-out-right { transform: translateX(35px); opacity: 0.3; }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        .pb-safe {
+            padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+        }
+
+        /* Konfetti-partiklar */
+        .confetti-piece {
+            position: fixed;
+            top: -16px;
+            z-index: 60;
+            pointer-events: none;
+            border: 1.5px solid #1d2144;
+            animation: confettiFall linear forwards;
+        }
+        @keyframes confettiFall {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            85% { opacity: 1; }
+            100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body class="flex flex-col">
+
+    <!-- Flytande händelse-toast -->
+    <div id="eventToast" class="hidden fixed top-14 left-1/2 -translate-x-1/2 z-50 pointer-events-none">
+        <div id="eventToastInner" class="bg-[#fbd234] text-[#1d2144] border-3 border-[#1d2144] px-4 py-1.5 rounded-full font-display text-sm font-bold shadow-[0_5px_0_#1d2144] whitespace-nowrap">
+            🎉 FLIP 7! +15 BONUS!
+        </div>
+    </div>
+
+    <!-- Toppbar -->
+    <header class="sticky top-0 z-30 bg-[#006970]/95 backdrop-blur-md border-b-3 border-[#1d2144] px-3 sm:px-4 py-2 sm:py-2.5 shadow-md">
+        <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+                <div class="relative w-10 h-7 flex items-center justify-center shrink-0">
+                    <span class="absolute w-3.5 h-5 rounded-sm bg-[#e75343] border border-[#1d2144] -rotate-36 -translate-x-2.5 translate-y-1"></span>
+                    <span class="absolute w-3.5 h-5 rounded-sm bg-[#70a9d6] border border-[#1d2144] -rotate-24 -translate-x-1.5 translate-y-0.5"></span>
+                    <span class="absolute w-3.5 h-5 rounded-sm bg-[#fbd234] border border-[#1d2144] -rotate-12 -translate-x-0.5"></span>
+                    <span class="absolute w-3.5 h-5 rounded-sm bg-[#e75343] border border-[#1d2144] rotate-0 translate-x-0.5"></span>
+                    <span class="absolute w-3.5 h-5 rounded-sm bg-[#fcf7e6] border border-[#1d2144] rotate-12 translate-x-1.5 translate-y-0.5"></span>
+                    <span class="absolute w-3.5 h-5 rounded-sm bg-[#a7d136] border border-[#1d2144] rotate-24 translate-x-2.5 translate-y-1"></span>
+                </div>
+                <span class="flip7-logo-text text-2xl font-bold leading-none">FLIP 7</span>
+            </div>
+
+            <div class="flex items-center gap-1.5 sm:gap-2">
+                <button type="button" id="soundToggleBtn" onclick="toggleSound()" class="bg-[#fcf7e6] text-[#1d2144] border-2 border-[#1d2144] text-xs font-black w-7 h-7 rounded-full shadow-[0_2px_0_#1d2144] flex items-center justify-center transition active:translate-y-0.5" title="Ljud på/av">
+                    🔊
+                </button>
+                <button type="button" id="historyBtn" onclick="openHistoryModal()" class="hidden bg-[#fcf7e6] hover:bg-[#93d5dc] text-[#1d2144] border-2 border-[#1d2144] text-xs font-extrabold px-2.5 py-1 rounded-full shadow-[0_2px_0_#1d2144] transition active:translate-y-0.5">
+                    📜 Logg
+                </button>
+                <span id="roundBadge" class="hidden bg-[#fbd234] text-[#1d2144] border-2 border-[#1d2144] text-xs font-black px-2.5 sm:px-3 py-1 rounded-full shadow-[0_2px_0_#1d2144]">
+                    RUNDA 1
+                </span>
+                <button type="button" id="resetGameBtn" onclick="confirmResetModal()" class="hidden bg-[#fcf7e6] hover:bg-[#e75343] hover:text-white text-[#1d2144] border-2 border-[#1d2144] text-xs font-extrabold px-2.5 sm:px-3 py-1 rounded-full shadow-[0_2px_0_#1d2144] transition active:translate-y-0.5">
+                    Nytt
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Huvudyta -->
+    <main class="flex-1 max-w-lg w-full mx-auto px-3 sm:px-4 pt-3 pb-safe flex flex-col">
+
+        <!-- VY 1: STARTSKÄRM & SPELARE -->
+        <section id="setupView" class="space-y-4">
+            <div class="art-deco-box rounded-[34px] px-5 pt-8 pb-8 text-center overflow-hidden">
+                <!-- Roterande solstrålar i bakgrunden -->
+                <div class="sunburst-spin absolute top-1/2 left-1/2 w-[540px] h-[540px] rounded-full pointer-events-none opacity-80"></div>
+
+                <div class="deco-medallion-top">
+                    <span class="text-[8px] font-black tracking-widest text-[#1d2144] uppercase">THE OP GAMES</span>
+                </div>
+                <div class="deco-medallion-bottom">
+                    <span class="text-[8px] font-black tracking-widest text-[#1d2144] uppercase">RACE TO 200</span>
+                </div>
+
+                <!-- Art Deco-hörn & gnistrande stjärnor -->
+                <div class="absolute top-3.5 left-3.5 w-6 h-6 border-t-3 border-l-3 border-[#1d2144] rounded-tl-lg pointer-events-none"></div>
+                <div class="absolute top-3.5 right-3.5 w-6 h-6 border-t-3 border-r-3 border-[#1d2144] rounded-tr-lg pointer-events-none"></div>
+                <div class="absolute bottom-3.5 left-3.5 w-6 h-6 border-b-3 border-l-3 border-[#1d2144] rounded-bl-lg pointer-events-none"></div>
+                <div class="absolute bottom-3.5 right-3.5 w-6 h-6 border-b-3 border-r-3 border-[#1d2144] rounded-br-lg pointer-events-none"></div>
+
+                <span class="twinkle-star absolute top-5 left-6 text-[#fbd234] text-lg drop-shadow-[0_2px_0_#1d2144] select-none">✦</span>
+                <span class="twinkle-star-delay absolute top-5 right-6 text-[#fbd234] text-lg drop-shadow-[0_2px_0_#1d2144] select-none">✦</span>
+                <span class="twinkle-star-delay absolute bottom-5 left-6 text-[#fbd234] text-lg drop-shadow-[0_2px_0_#1d2144] select-none">✦</span>
+                <span class="twinkle-star absolute bottom-5 right-6 text-[#fbd234] text-lg drop-shadow-[0_2px_0_#1d2144] select-none">✦</span>
+
+                <div class="relative z-10 inline-block bg-[#fcf7e6] border-2 border-[#1d2144] px-3.5 py-0.5 rounded-full text-[10px] font-black tracking-widest uppercase mb-3 shadow-[0_3px_0_#1d2144]">
+                    ★ The Greatest Card Game ★
+                </div>
+
+                <!-- Solfjäder med 7 större, detaljrika spelkort -->
+                <div class="relative z-10 h-20 flex items-center justify-center mb-1 fan-float">
+                    <div class="w-10 h-14 rounded-lg bg-[#e75343] border-2.5 border-[#1d2144] -rotate-36 -translate-x-12 translate-y-2.5 shadow-[0_3px_0_#1d2144] flex flex-col justify-between p-1 text-white">
+                        <span class="text-[9px] font-black leading-none text-left">7</span>
+                        <span class="font-display text-xs font-bold leading-none">7</span>
+                    </div>
+                    <div class="w-10 h-14 rounded-lg bg-[#70a9d6] border-2.5 border-[#1d2144] -rotate-24 -translate-x-8 translate-y-1.5 shadow-[0_3px_0_#1d2144] flex flex-col justify-between p-1 text-[#1d2144]">
+                        <span class="text-[9px] font-black leading-none text-left">8</span>
+                        <span class="font-display text-xs font-bold leading-none">8</span>
+                    </div>
+                    <div class="w-10 h-14 rounded-lg bg-[#fbd234] border-2.5 border-[#1d2144] -rotate-12 -translate-x-4 translate-y-0.5 shadow-[0_3px_0_#1d2144] flex flex-col justify-between p-1 text-[#1d2144]">
+                        <span class="text-[9px] font-black leading-none text-left">9</span>
+                        <span class="font-display text-xs font-bold leading-none">9</span>
+                    </div>
+                    <div class="w-10 h-14 rounded-lg bg-[#e75343] border-2.5 border-[#1d2144] rotate-0 shadow-[0_3px_0_#1d2144] flex flex-col justify-between p-1 text-white">
+                        <span class="text-[9px] font-black leading-none text-left">10</span>
+                        <span class="font-display text-xs font-bold leading-none">10</span>
+                    </div>
+                    <div class="w-10 h-14 rounded-lg bg-[#fcf7e6] border-2.5 border-[#1d2144] rotate-12 translate-x-4 translate-y-0.5 shadow-[0_3px_0_#1d2144] flex flex-col justify-between p-1 text-[#1d2144]">
+                        <span class="text-[9px] font-black leading-none text-left">11</span>
+                        <span class="font-display text-xs font-bold leading-none">11</span>
+                    </div>
+                    <div class="w-10 h-14 rounded-lg bg-[#a7d136] border-2.5 border-[#1d2144] rotate-24 translate-x-8 translate-y-1.5 shadow-[0_3px_0_#1d2144] flex flex-col justify-between p-1 text-[#1d2144]">
+                        <span class="text-[9px] font-black leading-none text-left">12</span>
+                        <span class="font-display text-xs font-bold leading-none">12</span>
+                    </div>
+                    <div class="w-10 h-14 rounded-lg bg-[#c084fc] border-2.5 border-[#1d2144] rotate-36 translate-x-12 translate-y-2.5 shadow-[0_3px_0_#1d2144] flex flex-col justify-between p-1 text-white">
+                        <span class="text-[9px] font-black leading-none text-left">×2</span>
+                        <span class="font-display text-xs font-bold leading-none">×2</span>
+                    </div>
+                </div>
+
+                <!-- Huvudlogotyp med glans-svep -->
+                <div class="relative z-10 hero-banner-shine bg-[#fcf7e6] border-3.5 border-[#1d2144] rounded-2xl py-2.5 px-7 -rotate-2 shadow-[0_7px_0_#1d2144,inset_0_0_0_3px_#fbd234] inline-block">
+                    <h1 class="flip7-logo-text text-5xl sm:text-6xl font-bold tracking-wide leading-none">FLIP 7</h1>
+                </div>
+
+                <!-- Dubbla retro-banderoller som på spelasken -->
+                <div class="relative z-10 mt-4 flex flex-col items-center gap-1.5">
+                    <span class="inline-block bg-[#fcf7e6] border-2.5 border-[#1d2144] px-4 py-1 rounded-xl text-xs font-black tracking-wider uppercase shadow-[0_3px_0_#1d2144] -rotate-1">
+                        PRESS YOUR LUCK!
+                    </span>
+                    <span class="inline-block bg-[#fbd234] border-2.5 border-[#1d2144] px-4 py-1 rounded-xl text-xs font-black tracking-wider uppercase shadow-[0_3px_0_#1d2144] rotate-1">
+                        🏁 RACE TO 200!
+                    </span>
+                </div>
+
+                <!-- Små spec-badges längst ner precis som på askens hörn -->
+                <div class="relative z-10 mt-3.5 flex items-center justify-center gap-2 text-[9px] font-black uppercase tracking-wider text-[#1d2144]">
+                    <span class="bg-[#fcf7e6]/90 border-2 border-[#1d2144] px-2 py-0.5 rounded-md shadow-[0_1.5px_0_#1d2144]">AGES 8+</span>
+                    <span class="bg-[#fcf7e6]/90 border-2 border-[#1d2144] px-2 py-0.5 rounded-md shadow-[0_1.5px_0_#1d2144]">3+ PLAYERS</span>
+                    <span class="bg-[#fcf7e6]/90 border-2 border-[#1d2144] px-2 py-0.5 rounded-md shadow-[0_1.5px_0_#1d2144]">20 MIN</span>
+                </div>
+            </div>
+
+            <!-- Lägg till spelare (utan <form> så webbläsaren aldrig navigerar) -->
+            <div class="retro-panel rounded-3xl p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h2 class="font-display text-lg font-bold text-[#1d2144]">Spelare</h2>
+                    <span id="playerCountLabel" class="text-xs font-extrabold bg-[#93d5dc] border-2 border-[#1d2144] px-2.5 py-0.5 rounded-full">0 st</span>
+                </div>
+
+                <div class="flex gap-2">
+                    <input
+                        type="text"
+                        id="playerNameInput"
+                        placeholder="Skriv namn..."
+                        maxlength="16"
+                        autocomplete="off"
+                        onkeydown="if(event.key === 'Enter'){ event.preventDefault(); addPlayerFromInput(); }"
+                        class="flex-1 bg-white border-2.5 border-[#1d2144] rounded-2xl px-3.5 py-2.5 text-sm font-bold text-[#1d2144] placeholder-[#1d2144]/40 focus:outline-none focus:ring-2 focus:ring-[#fbd234]"
+                    >
+                    <button
+                        type="button"
+                        onclick="addPlayerFromInput()"
+                        class="btn-retro bg-[#fbd234] hover:bg-[#ffe066] text-[#1d2144] font-black px-4 py-2.5 rounded-2xl text-sm shrink-0"
+                    >
+                        + Lägg till
+                    </button>
+                </div>
+
+                <div id="setupPlayerList" class="space-y-2 max-h-56 overflow-y-auto pr-0.5">
+                    <!-- Spelare fylls i här -->
+                </div>
+            </div>
+
+            <button
+                type="button"
+                id="startGameBtn"
+                onclick="startGame()"
+                disabled
+                class="btn-retro w-full bg-[#a7d136] hover:bg-[#b8e046] text-[#1d2144] font-display text-xl font-bold py-3.5 rounded-2xl tracking-wide"
+            >
+                STARTA SPELET ▶
+            </button>
+        </section>
+
+        <!-- VY 2: TOPPLISTA & RUNDA -->
+        <section id="scoreboardView" class="hidden space-y-3">
+            <div id="winnerBanner" class="hidden art-deco-box rounded-3xl px-4 py-5 text-center">
+                <div class="text-3xl mb-0.5">🏆</div>
+                <h2 class="flip7-logo-text text-2xl font-bold">200 POÄNG UPPNÅTT!</h2>
+                <p id="winnerText" class="text-xs font-black text-[#1d2144] bg-[#fcf7e6] border-2 border-[#1d2144] inline-block px-3 py-1 rounded-full mt-1.5 shadow-[0_2px_0_#1d2144]"></p>
+            </div>
+
+            <div class="retro-panel-teal rounded-3xl p-3 flex items-center justify-between gap-2">
+                <div>
+                    <p id="roundProgressText" class="text-xs font-extrabold text-[#1d2144]">0 av 0 spelare klara</p>
+                    <p class="text-[11px] font-semibold text-[#1d2144]/75">Tryck på en spelare för att välja kort</p>
+                </div>
+                <button
+                    type="button"
+                    id="quickStartRoundBtn"
+                    onclick="openFirstPendingPlayer()"
+                    class="btn-retro bg-[#fbd234] text-[#1d2144] font-extrabold text-xs px-3.5 py-2 rounded-xl shrink-0"
+                >
+                    Registrera runda →
+                </button>
+            </div>
+
+            <div id="scoreboardList" class="space-y-2.5">
+                <!-- Spelarkort fylls i här -->
+            </div>
+
+            <div class="pt-1">
+                <button
+                    type="button"
+                    id="finishRoundBtn"
+                    onclick="commitRoundScores()"
+                    class="btn-retro w-full bg-[#a7d136] hover:bg-[#b8e046] text-[#1d2144] font-display text-lg sm:text-xl font-bold py-3.5 rounded-2xl"
+                >
+                    AVSLUTA RUNDA & SUMMERING ✓
+                </button>
+            </div>
+        </section>
+
+        <!-- VY 3: KORTBORD (KLICKA PÅ KORTEN) -->
+        <section id="calculatorView" class="hidden flex-1 flex flex-col justify-between space-y-2.5">
+            <div class="space-y-2.5">
+                <!-- Tillbaka & Snabbval av spelare -->
+                <div class="flex items-center gap-2">
+                    <button
+                        type="button"
+                        onclick="closeCalculator()"
+                        class="btn-retro bg-[#fcf7e6] text-[#1d2144] font-extrabold text-xs px-3 py-1.5 rounded-xl shrink-0"
+                    >
+                        ← Lista
+                    </button>
+                    <div id="playerPillsRow" class="flex-1 flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+                        <!-- Spelarpiller fylls i här -->
+                    </div>
+                </div>
+
+                <!-- Svepbart spelarkort med live-poäng & visuell korthand -->
+                <div id="swipeableHeaderCard" class="retro-panel rounded-2xl sm:rounded-3xl p-2.5 sm:p-3.5 swipe-transition relative">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <div id="calcPlayerAvatar" class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl border-2 border-[#1d2144] flex items-center justify-center font-display text-base sm:text-lg font-bold text-[#1d2144] shrink-0 shadow-[0_2.5px_0_#1d2144]">
+                                A
+                            </div>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-1.5">
+                                    <h3 id="calcPlayerName" class="font-display text-base sm:text-lg font-bold text-[#1d2144] truncate">Spelare</h3>
+                                    <span class="text-[10px] font-bold text-[#1d2144]/50">↔ svep</span>
+                                </div>
+                                <p id="calcFormulaText" class="text-[11px] font-bold text-[#007d85] truncate">Tryck på korten nedan</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-2 shrink-0">
+                            <div class="text-right bg-[#93d5dc]/50 border-2 border-[#1d2144] px-2.5 py-1 rounded-xl shadow-[inset_0_1px_0_rgba(255,255,255,0.7)]">
+                                <span id="calcLiveScore" class="font-display text-2xl sm:text-3xl font-bold text-[#1d2144] leading-none inline-block">0</span>
+                                <span class="block text-[9px] font-black uppercase tracking-wider text-[#1d2144]/75">poäng</span>
+                            </div>
+                            <button
+                                type="button"
+                                onclick="markBustAndNext()"
+                                class="btn-retro bg-[#e75343] hover:bg-[#f06253] text-white font-black text-xs px-2.5 py-2 rounded-xl leading-tight text-center"
+                                title="Spelaren åkte ut (0 poäng)"
+                            >
+                                💥<br>BUST
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Live visuell hand med spelarens valda kort -->
+                    <div id="liveHandStrip" class="hidden mt-2 pt-2 border-t-2 border-dashed border-[#1d2144]/20 flex items-center gap-1 overflow-x-auto no-scrollbar">
+                        <!-- Fylls i dynamiskt med små miniatyrkort -->
+                    </div>
+                </div>
+
+                <!-- Sifferkort 0–12 -->
+                <div class="retro-panel-teal p-2.5 sm:p-3.5 rounded-2xl sm:rounded-3xl space-y-1.5 sm:space-y-2.5">
+                    <div class="flex items-center justify-between px-1">
+                        <span class="text-[11px] sm:text-xs font-black uppercase tracking-wider text-[#1d2144]">Sifferkort (0–12)</span>
+                        <span id="uniqueCountBadge" class="text-[10px] sm:text-[11px] font-extrabold bg-[#fcf7e6] border-2 border-[#1d2144] px-2 py-0.5 rounded-full">
+                            0 / 7 kort
+                        </span>
+                    </div>
+                    <div id="numberCardsGrid" class="grid grid-cols-5 gap-1.5 sm:gap-2">
+                        <!-- Genereras av JS -->
+                    </div>
+                </div>
+
+                <!-- Bonuskort & Automatisk Flip 7 -->
+                <div class="retro-panel-teal p-2.5 sm:p-3.5 rounded-2xl sm:rounded-3xl space-y-1.5 sm:space-y-2.5">
+                    <div class="flex items-center justify-between px-1">
+                        <span class="text-[11px] sm:text-xs font-black uppercase tracking-wider text-[#1d2144]">Bonus & Flip 7</span>
+                        <span class="text-[10px] font-bold text-[#1d2144]/75">×2 dubblar sifferkorten</span>
+                    </div>
+                    <div id="modifierCardsGrid" class="grid grid-cols-4 gap-1.5 sm:gap-2">
+                        <!-- Genereras av JS -->
+                    </div>
+                </div>
+
+                <!-- Action-kort -->
+                <div class="retro-panel-teal p-2.5 sm:p-3.5 rounded-2xl sm:rounded-3xl space-y-1.5 sm:space-y-2.5">
+                    <div class="flex items-center justify-between px-1">
+                        <span class="text-[11px] sm:text-xs font-black uppercase tracking-wider text-[#1d2144]">Action-kort</span>
+                        <button
+                            type="button"
+                            onclick="openGiveActionMenu()"
+                            class="text-[10px] font-black bg-[#fbd234] hover:bg-[#ffe066] text-[#1d2144] border-2 border-[#1d2144] px-2 py-0.5 rounded-full shadow-[0_2px_0_#1d2144] active:translate-y-0.5 transition"
+                        >
+                            🎁 Ge bort kort
+                        </button>
+                    </div>
+                    <div id="actionCardsGrid" class="grid grid-cols-3 gap-1.5 sm:gap-2">
+                        <!-- Genereras av JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottenknappar -->
+            <div class="flex gap-2 pt-1">
+                <button
+                    type="button"
+                    onclick="clearCurrentCalc()"
+                    class="btn-retro bg-[#fcf7e6] text-[#1d2144] font-extrabold text-xs px-3.5 py-3 rounded-2xl shrink-0"
+                >
+                    Rensa
+                </button>
+                <button
+                    type="button"
+                    onclick="savePlayerRoundAndNext()"
+                    class="btn-retro flex-1 bg-[#a7d136] hover:bg-[#b8e046] text-[#1d2144] font-display text-base sm:text-lg font-bold py-3 rounded-2xl"
+                >
+                    SPARA & NÄSTA SPELARE →
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Anpassad Modal (ersätter alert/confirm) -->
+    <div id="customModal" class="hidden fixed inset-0 z-50 bg-[#1d2144]/75 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="retro-panel max-w-sm w-full rounded-3xl p-5 space-y-4">
+            <h3 id="modalTitle" class="font-display text-xl font-bold text-[#1d2144]">Rubrik</h3>
+            <div id="modalMessage" class="text-sm font-semibold text-[#1d2144]/85">Meddelande</div>
+            <div id="modalButtons" class="flex justify-end gap-2 pt-1"></div>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'flip7_retro_state_v2';
+        const PLAYER_COLORS = ['#fbd234', '#70a9d6', '#a7d136', '#f472b6', '#fb923c', '#c084fc', '#38bdf8'];
+        const MODIFIERS = [
+            { id: 'x2', label: '×2', sub: 'DUBBLA', val: null },
+            { id: '+2', label: '+2', sub: 'BONUS', val: 2 },
+            { id: '+4', label: '+4', sub: 'BONUS', val: 4 },
+            { id: '+6', label: '+6', sub: 'BONUS', val: 6 },
+            { id: '+8', label: '+8', sub: 'BONUS', val: 8 },
+            { id: '+10', label: '+10', sub: 'BONUS', val: 10 },
+            { id: 'flip7', label: 'FLIP 7', sub: '+15 AUTO', val: 15, wide: true }
+        ];
+        const ACTION_CARDS = [
+            { id: 'freeze', icon: '❄️', label: 'Freeze', sub: 'LÅS POÄNG' },
+            { id: 'flip3', icon: '🃏', label: 'Flip 3', sub: 'DRA 3 KORT' },
+            { id: 'second', icon: '❤️‍🩹', label: '2nd Chance', sub: 'EXTRALIV' }
+        ];
+
+        let state = {
+            players: [],
+            round: 1,
+            history: [],
+            soundEnabled: true,
+            gameStarted: false,
+            activePlayerIndex: null,
+            celebrated200: false
+        };
+
+        let currentCalc = {
+            numbers: new Set(),
+            modifiers: new Set(),
+            actions: new Set(),
+            flip3Remaining: 0
+        };
+
+        // --- ENKEL RETRO-LJUDMOTOR (WEB AUDIO API) ---
+        let audioCtx = null;
+        function playSfx(type) {
+            if (!state.soundEnabled) return;
+            try {
+                if (!audioCtx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    audioCtx = new AudioContext();
+                }
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (type === 'card') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(520, now);
+                    osc.frequency.exponentialRampToValueAtTime(760, now + 0.06);
+                    gain.gain.setValueAtTime(0.08, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+                    osc.start(now);
+                    osc.stop(now + 0.07);
+                } else if (type === 'flip7') {
+                    [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+                        const o = audioCtx.createOscillator();
+                        const g = audioCtx.createGain();
+                        o.type = 'triangle';
+                        o.connect(g);
+                        g.connect(audioCtx.destination);
+                        o.frequency.setValueAtTime(freq, now + i * 0.06);
+                        g.gain.setValueAtTime(0.09, now + i * 0.06);
+                        g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + 0.18);
+                        o.start(now + i * 0.06);
+                        o.stop(now + i * 0.06 + 0.18);
+                    });
+                } else if (type === 'freeze') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(1200, now);
+                    osc.frequency.exponentialRampToValueAtTime(420, now + 0.18);
+                    gain.gain.setValueAtTime(0.09, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+                    osc.start(now);
+                    osc.stop(now + 0.19);
+                } else if (type === 'bust') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(240, now);
+                    osc.frequency.linearRampToValueAtTime(95, now + 0.26);
+                    gain.gain.setValueAtTime(0.08, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+                    osc.start(now);
+                    osc.stop(now + 0.28);
+                } else if (type === 'save') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(587.33, now);
+                    osc.frequency.setValueAtTime(880, now + 0.07);
+                    gain.gain.setValueAtTime(0.08, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+                    osc.start(now);
+                    osc.stop(now + 0.16);
+                }
+            } catch (e) {}
+        }
+
+        function toggleSound() {
+            state.soundEnabled = !state.soundEnabled;
+            if (state.soundEnabled) playSfx('card');
+            saveState();
+            updateSoundButton();
+        }
+
+        function updateSoundButton() {
+            const btn = document.getElementById('soundToggleBtn');
+            if (btn) btn.textContent = state.soundEnabled ? '🔊' : '🔇';
+        }
+
+        function launchConfetti() {
+            const colors = ['#fbd234', '#e75343', '#70a9d6', '#a7d136', '#fcf7e6'];
+            for (let i = 0; i < 42; i++) {
+                const el = document.createElement('div');
+                el.className = 'confetti-piece rounded-sm';
+                el.style.left = Math.random() * 100 + 'vw';
+                el.style.width = (7 + Math.random() * 6) + 'px';
+                el.style.height = (10 + Math.random() * 8) + 'px';
+                el.style.backgroundColor = colors[i % colors.length];
+                el.style.animationDuration = (1.8 + Math.random() * 1.4) + 's';
+                el.style.animationDelay = (Math.random() * 0.4) + 's';
+                document.body.appendChild(el);
+                setTimeout(() => el.remove(), 3600);
+            }
+        }
+
+        let toastTimer = null;
+        function showEventToast(text, bgColor = '#fbd234', textColor = '#1d2144') {
+            const toast = document.getElementById('eventToast');
+            const inner = document.getElementById('eventToastInner');
+            if (!toast || !inner) return;
+            inner.textContent = text;
+            inner.style.backgroundColor = bgColor;
+            inner.style.color = textColor;
+            toast.classList.remove('hidden', 'floating-banner');
+            void toast.offsetWidth;
+            toast.classList.add('floating-banner');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.add('hidden'), 1800);
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && Array.isArray(parsed.players)) {
+                        state = { ...state, ...parsed };
+                    }
+                }
+            } catch (e) {
+                console.warn('Kunde inte läsa sparat spel:', e);
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                console.warn('Kunde inte spara spel:', e);
+            }
+        }
+
+        function buildKeypadButtons() {
+            const numGrid = document.getElementById('numberCardsGrid');
+            numGrid.innerHTML = '';
+            // Färgaccenter för kortens hörn pricksäkert som i Flip 7-leken
+            const cardAccentColors = {
+                0: '#94a3b8', 1: '#70a9d6', 2: '#a7d136', 3: '#fbd234',
+                4: '#fb923c', 5: '#e75343', 6: '#c084fc', 7: '#38bdf8',
+                8: '#f472b6', 9: '#a7d136', 10: '#fbd234', 11: '#70a9d6', 12: '#e75343'
+            };
+            for (let i = 0; i <= 12; i++) {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.id = `num-btn-${i}`;
+                btn.onclick = () => toggleNumberCard(i);
+                const dotColor = cardAccentColors[i] || '#fbd234';
+                const copiesCount = i === 0 ? 1 : i;
+                btn.className = 'game-card h-11 sm:h-14 rounded-xl sm:rounded-2xl flex flex-col justify-between p-1 sm:p-1.5 relative';
+                btn.innerHTML = `
+                    <div class="w-full flex items-center justify-between leading-none">
+                        <span class="text-[8px] sm:text-[9px] font-black opacity-65">${i}</span>
+                        <span class="w-1.5 h-1.5 rounded-full border border-[#1d2144]" style="background-color: ${dotColor}"></span>
+                    </div>
+                    <span class="font-display text-lg sm:text-xl font-bold leading-none self-center">${i}</span>
+                    <div class="w-full flex items-center justify-between leading-none">
+                        <span class="text-[7px] font-extrabold opacity-40">${copiesCount}×</span>
+                        <span class="text-[8px] sm:text-[9px] font-black opacity-65 rotate-180">${i}</span>
+                    </div>
+                `;
+                numGrid.appendChild(btn);
+            }
+
+            const modGrid = document.getElementById('modifierCardsGrid');
+            modGrid.innerHTML = '';
+            MODIFIERS.forEach(mod => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.id = `mod-btn-${mod.id}`;
+                btn.onclick = () => toggleModifierCard(mod.id);
+                btn.className = `game-card h-11 sm:h-13 rounded-xl sm:rounded-2xl flex flex-col items-center justify-center px-1 ${mod.wide ? 'col-span-2 cursor-default' : ''}`;
+                btn.innerHTML = `
+                    <span class="font-display text-sm sm:text-base font-bold leading-tight">${mod.label}</span>
+                    <span class="text-[8px] sm:text-[9px] font-extrabold tracking-wider opacity-70">${mod.sub}</span>
+                `;
+                modGrid.appendChild(btn);
+            });
+
+            const actionGrid = document.getElementById('actionCardsGrid');
+            actionGrid.innerHTML = '';
+            ACTION_CARDS.forEach(act => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.id = `act-btn-${act.id}`;
+                btn.onclick = () => toggleActionCard(act.id);
+                btn.className = 'game-card h-12 sm:h-14 rounded-xl sm:rounded-2xl flex flex-col items-center justify-center px-1';
+                btn.innerHTML = `
+                    <span class="text-sm sm:text-base leading-none">${act.icon}</span>
+                    <span class="font-display text-xs sm:text-sm font-bold leading-tight mt-0.5">${act.label}</span>
+                    <span class="text-[7px] sm:text-[8px] font-extrabold tracking-wider opacity-70">${act.sub}</span>
+                `;
+                actionGrid.appendChild(btn);
+            });
+        }
+
+        // --- SVEPLOGIK ---
+        function setupSwipeGestures() {
+            const headerCard = document.getElementById('swipeableHeaderCard');
+            let touchStartX = 0;
+            let touchStartY = 0;
+
+            headerCard.addEventListener('touchstart', (e) => {
+                touchStartX = e.changedTouches[0].screenX;
+                touchStartY = e.changedTouches[0].screenY;
+            }, { passive: true });
+
+            headerCard.addEventListener('touchend', (e) => {
+                const dx = e.changedTouches[0].screenX - touchStartX;
+                const dy = e.changedTouches[0].screenY - touchStartY;
+                if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+                    if (dx < 0) swipePlayer(1);
+                    else swipePlayer(-1);
+                }
+            }, { passive: true });
+        }
+
+        function swipePlayer(direction) {
+            if (state.activePlayerIndex === null || state.players.length <= 1) return;
+            saveCurrentPlayerSilently();
+            const headerCard = document.getElementById('swipeableHeaderCard');
+            headerCard.classList.add(direction > 0 ? 'slide-out-left' : 'slide-out-right');
+
+            setTimeout(() => {
+                const nextIdx = (state.activePlayerIndex + direction + state.players.length) % state.players.length;
+                openPlayerCalculator(nextIdx);
+                headerCard.classList.remove('slide-out-left', 'slide-out-right');
+            }, 150);
+        }
+
+        // --- SPELARHANTERING ---
+        function addPlayerFromInput() {
+            const input = document.getElementById('playerNameInput');
+            const name = input.value.trim();
+            if (!name) return;
+
+            state.players.push({
+                id: Date.now() + Math.random(),
+                name,
+                colorIndex: state.players.length % PLAYER_COLORS.length,
+                totalScore: 0,
+                roundScore: 0,
+                roundStatus: 'pending',
+                cards: [],
+                modifiers: [],
+                actions: [],
+                flip3Remaining: 0
+            });
+
+            input.value = '';
+            playSfx('card');
+            saveState();
+            renderSetupView();
+        }
+
+        function removeSetupPlayer(index) {
+            state.players.splice(index, 1);
+            saveState();
+            renderSetupView();
+        }
+
+        function startGame() {
+            if (state.players.length < 1) return;
+            state.gameStarted = true;
+            state.round = 1;
+            state.activePlayerIndex = null;
+            playSfx('save');
+            saveState();
+            renderAll();
+        }
+
+        // --- VY-UPPDATERING ---
+        function renderAll() {
+            const setupView = document.getElementById('setupView');
+            const scoreboardView = document.getElementById('scoreboardView');
+            const calculatorView = document.getElementById('calculatorView');
+            const roundBadge = document.getElementById('roundBadge');
+            const resetBtn = document.getElementById('resetGameBtn');
+            const historyBtn = document.getElementById('historyBtn');
+
+            if (!state.gameStarted) {
+                setupView.classList.remove('hidden');
+                scoreboardView.classList.add('hidden');
+                calculatorView.classList.add('hidden');
+                roundBadge.classList.add('hidden');
+                resetBtn.classList.add('hidden');
+                historyBtn.classList.add('hidden');
+                renderSetupView();
+                return;
+            }
+
+            setupView.classList.add('hidden');
+            roundBadge.classList.remove('hidden');
+            resetBtn.classList.remove('hidden');
+            historyBtn.classList.remove('hidden');
+            roundBadge.textContent = `RUNDA ${state.round}`;
+
+            if (state.activePlayerIndex !== null && state.players[state.activePlayerIndex]) {
+                scoreboardView.classList.add('hidden');
+                calculatorView.classList.remove('hidden');
+                renderCalculatorView();
+            } else {
+                calculatorView.classList.add('hidden');
+                scoreboardView.classList.remove('hidden');
+                renderScoreboardView();
+            }
+        }
+
+        function renderSetupView() {
+            const list = document.getElementById('setupPlayerList');
+            const countLabel = document.getElementById('playerCountLabel');
+            const startBtn = document.getElementById('startGameBtn');
+
+            countLabel.textContent = `${state.players.length} st`;
+            startBtn.disabled = state.players.length === 0;
+
+            if (state.players.length === 0) {
+                list.innerHTML = `<p class="text-center text-xs font-bold text-[#1d2144]/50 py-5">Inga spelare tillagda ännu...</p>`;
+                return;
+            }
+
+            list.innerHTML = state.players.map((p, idx) => {
+                const bg = PLAYER_COLORS[p.colorIndex % PLAYER_COLORS.length];
+                return `
+                    <div class="flex items-center justify-between bg-white border-2 border-[#1d2144] rounded-2xl px-3 py-2 shadow-[0_2px_0_#1d2144]">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-7 h-7 rounded-xl border-2 border-[#1d2144] flex items-center justify-center font-display text-sm font-bold" style="background-color: ${bg}">
+                                ${idx + 1}
+                            </span>
+                            <span class="font-bold text-sm text-[#1d2144]">${escapeHtml(p.name)}</span>
+                        </div>
+                        <button type="button" onclick="removeSetupPlayer(${idx})" class="text-xs font-black text-[#e75343] hover:bg-[#e75343] hover:text-white px-2 py-1 rounded-lg transition">
+                            ✕
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderScoreboardView() {
+            const list = document.getElementById('scoreboardList');
+            const progressText = document.getElementById('roundProgressText');
+            const winnerBanner = document.getElementById('winnerBanner');
+            const winnerText = document.getElementById('winnerText');
+
+            const doneCount = state.players.filter(p => p.roundStatus !== 'pending').length;
+            progressText.textContent = `${doneCount} av ${state.players.length} spelare klara i runda ${state.round}`;
+
+            const maxScore = Math.max(...state.players.map(p => p.totalScore), 0);
+            const leaders = state.players.filter(p => p.totalScore >= 200 && p.totalScore === maxScore);
+            if (leaders.length > 0) {
+                winnerBanner.classList.remove('hidden');
+                winnerText.textContent = `${leaders.map(l => l.name).join(' & ')} leder med ${maxScore} poäng!`;
+                if (!state.celebrated200) {
+                    state.celebrated200 = true;
+                    saveState();
+                    launchConfetti();
+                }
+            } else {
+                winnerBanner.classList.add('hidden');
+            }
+
+            const ranked = [...state.players]
+                .map((p, originalIndex) => ({ ...p, originalIndex }))
+                .sort((a, b) => b.totalScore - a.totalScore);
+
+            list.innerHTML = ranked.map((p, rankIdx) => {
+                const bg = PLAYER_COLORS[p.colorIndex % PLAYER_COLORS.length];
+                const pct = Math.min(100, Math.round((p.totalScore / 200) * 100));
+                const isLeader = p.totalScore > 0 && p.totalScore === maxScore;
+
+                let statusBadge = `<span class="text-[11px] font-extrabold bg-white border-2 border-[#1d2144] px-2.5 py-1 rounded-xl text-[#1d2144]/70">Välj kort →</span>`;
+                if (p.roundStatus === 'done') {
+                    statusBadge = `<span class="text-xs font-black bg-[#a7d136] border-2 border-[#1d2144] px-2.5 py-1 rounded-xl text-[#1d2144] shadow-[0_2px_0_#1d2144]">+${p.roundScore} p</span>`;
+                } else if (p.roundStatus === 'bust') {
+                    statusBadge = `<span class="text-xs font-black bg-[#e75343] border-2 border-[#1d2144] px-2.5 py-1 rounded-xl text-white shadow-[0_2px_0_#1d2144]">💥 BUST</span>`;
+                }
+
+                const cardsSummary = (p.cards && p.cards.length > 0)
+                    ? `<div class="flex flex-wrap gap-1 mt-1.5">
+                        ${p.cards.sort((a,b)=>a-b).map(c => `<span class="text-[10px] font-black bg-[#fbd234] border border-[#1d2144] px-1.5 rounded">${c}</span>`).join('')}
+                        ${(p.modifiers || []).map(m => `<span class="text-[10px] font-black bg-[#70a9d6] border border-[#1d2144] px-1.5 rounded">${m === 'flip7' ? 'FLIP 7' : m}</span>`).join('')}
+                       </div>`
+                    : '';
+
+                const actionIcons = (p.actions && p.actions.length > 0)
+                    ? `<span class="inline-flex items-center gap-0.5 ml-1 text-xs">
+                        ${p.actions.includes('freeze') ? '<span title="Freeze">❄️</span>' : ''}
+                        ${p.actions.includes('flip3') ? '<span title="Flip Three">🃏</span>' : ''}
+                        ${p.actions.includes('second') ? '<span title="Second Chance">❤️‍🩹</span>' : ''}
+                       </span>`
+                    : '';
+
+                return `
+                    <div onclick="openPlayerCalculator(${p.originalIndex})" class="retro-panel rounded-3xl p-3.5 cursor-pointer active:translate-y-0.5 transition">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <div class="w-10 h-10 rounded-2xl border-2 border-[#1d2144] flex items-center justify-center font-display text-base font-bold shrink-0 shadow-[0_2px_0_#1d2144]" style="background-color: ${bg}">
+                                    ${isLeader ? '👑' : rankIdx + 1}
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-1">
+                                        <span class="font-display text-base font-bold text-[#1d2144] truncate">${escapeHtml(p.name)}</span>
+                                        ${actionIcons}
+                                    </div>
+                                    <div class="flex items-center gap-2 mt-0.5">
+                                        <div class="w-24 h-2 bg-[#1d2144]/15 rounded-full overflow-hidden border border-[#1d2144]">
+                                            <div class="h-full bg-[#007d85]" style="width: ${pct}%"></div>
+                                        </div>
+                                        <span class="text-[10px] font-extrabold text-[#1d2144]/70">${p.totalScore} / 200</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                                ${statusBadge}
+                                <span class="font-display text-2xl font-bold text-[#1d2144] w-11 text-right">${p.totalScore}</span>
+                            </div>
+                        </div>
+                        ${cardsSummary}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // --- KALKYLATORLOGIK ---
+        function openFirstPendingPlayer() {
+            const pendingIdx = state.players.findIndex(p => p.roundStatus === 'pending');
+            openPlayerCalculator(pendingIdx !== -1 ? pendingIdx : 0);
+        }
+
+        function openPlayerCalculator(index) {
+            state.activePlayerIndex = index;
+            const player = state.players[index];
+            currentCalc = {
+                numbers: new Set(player.cards || []),
+                modifiers: new Set((player.modifiers || []).filter(m => m !== 'flip7')),
+                actions: new Set(player.actions || []),
+                flip3Remaining: player.flip3Remaining || 0
+            };
+            saveState();
+            renderAll();
+        }
+
+        function closeCalculator() {
+            saveCurrentPlayerSilently();
+            state.activePlayerIndex = null;
+            saveState();
+            renderAll();
+        }
+
+        function renderCalculatorView() {
+            const player = state.players[state.activePlayerIndex];
+            const bg = PLAYER_COLORS[player.colorIndex % PLAYER_COLORS.length];
+
+            const avatar = document.getElementById('calcPlayerAvatar');
+            avatar.textContent = player.name.charAt(0).toUpperCase();
+            avatar.style.backgroundColor = bg;
+            document.getElementById('calcPlayerName').textContent = player.name;
+
+            const pillsRow = document.getElementById('playerPillsRow');
+            pillsRow.innerHTML = state.players.map((p, idx) => {
+                const isActive = idx === state.activePlayerIndex;
+                let tag = '';
+                if (p.roundStatus === 'done') tag = ` +${p.roundScore}`;
+                else if (p.roundStatus === 'bust') tag = ' 💥';
+                if (p.actions && p.actions.includes('second')) tag += ' ❤️‍🩹';
+                if (p.actions && p.actions.includes('freeze')) tag += ' ❄️';
+
+                return `
+                    <button
+                        type="button"
+                        onclick="switchToPlayer(${idx})"
+                        class="px-2.5 py-1 rounded-xl border-2 border-[#1d2144] text-xs font-extrabold whitespace-nowrap transition ${isActive ? 'bg-[#fbd234] shadow-[0_2px_0_#1d2144] scale-105' : 'bg-[#fcf7e6]/85 opacity-80'}"
+                    >
+                        ${escapeHtml(p.name)}${tag}
+                    </button>
+                `;
+            }).join('');
+
+            updateCalculatorUI();
+        }
+
+        function switchToPlayer(index) {
+            if (index === state.activePlayerIndex) return;
+            saveCurrentPlayerSilently();
+            openPlayerCalculator(index);
+        }
+
+        function toggleNumberCard(num) {
+            const hadFlip7Before = currentCalc.numbers.size >= 7;
+            if (currentCalc.numbers.has(num)) {
+                currentCalc.numbers.delete(num);
+                playSfx('card');
+            } else {
+                currentCalc.numbers.add(num);
+                if (currentCalc.flip3Remaining > 0) {
+                    currentCalc.flip3Remaining = Math.max(0, currentCalc.flip3Remaining - 1);
+                }
+                const hasFlip7Now = currentCalc.numbers.size >= 7;
+                if (!hadFlip7Before && hasFlip7Now) {
+                    playSfx('flip7');
+                    showEventToast('🎉 FLIP 7! +15 BONUSPOÄNG!', '#a7d136', '#1d2144');
+                    launchConfetti();
+                } else {
+                    playSfx('card');
+                }
+            }
+            updateCalculatorUI();
+        }
+
+        function toggleModifierCard(modId) {
+            if (modId === 'flip7') return;
+            if (currentCalc.modifiers.has(modId)) {
+                currentCalc.modifiers.delete(modId);
+            } else {
+                currentCalc.modifiers.add(modId);
+                if (currentCalc.flip3Remaining > 0) {
+                    currentCalc.flip3Remaining = Math.max(0, currentCalc.flip3Remaining - 1);
+                }
+            }
+            playSfx('card');
+            updateCalculatorUI();
+        }
+
+        function toggleActionCard(actId) {
+            if (actId === 'freeze') {
+                currentCalc.actions.add('freeze');
+                currentCalc.flip3Remaining = 0;
+                playSfx('freeze');
+                showEventToast('❄️ FREEZE! Poängen låsta!', '#7dd3fc', '#1d2144');
+                updateCalculatorUI();
+                setTimeout(() => savePlayerRoundAndNext(), 260);
+                return;
+            }
+
+            if (actId === 'flip3') {
+                if (currentCalc.actions.has('flip3') && currentCalc.flip3Remaining === 0) {
+                    currentCalc.actions.delete('flip3');
+                } else {
+                    currentCalc.actions.add('flip3');
+                    currentCalc.flip3Remaining += 3;
+                    showEventToast('🃏 FLIP 3! Dra 3 kort!', '#c084fc', '#ffffff');
+                }
+                playSfx('card');
+                updateCalculatorUI();
+                return;
+            }
+
+            if (actId === 'second') {
+                if (currentCalc.actions.has('second')) {
+                    handleDuplicateSecondChance();
+                } else {
+                    currentCalc.actions.add('second');
+                    if (currentCalc.flip3Remaining > 0) {
+                        currentCalc.flip3Remaining = Math.max(0, currentCalc.flip3Remaining - 1);
+                    }
+                    playSfx('card');
+                    showEventToast('❤️‍🩹 SECOND CHANCE AKTIVT!', '#f472b6', '#1d2144');
+                    updateCalculatorUI();
+                }
+                return;
+            }
+
+            if (currentCalc.actions.has(actId)) {
+                currentCalc.actions.delete(actId);
+            } else {
+                currentCalc.actions.add(actId);
+            }
+            playSfx('card');
+            updateCalculatorUI();
+        }
+
+        function playerHasSecondChance(player, idx) {
+            if (idx === state.activePlayerIndex) {
+                return currentCalc.actions.has('second');
+            }
+            return (player.actions || []).includes('second');
+        }
+
+        function handleDuplicateSecondChance() {
+            const currentPlayer = state.players[state.activePlayerIndex];
+            const eligibleTargets = state.players
+                .map((p, idx) => ({ player: p, idx }))
+                .filter(({ player, idx }) => idx !== state.activePlayerIndex && !playerHasSecondChance(player, idx));
+
+            if (eligibleTargets.length === 0) {
+                playSfx('bust');
+                showModal(
+                    '❤️‍🩹 Second Chance försvinner!',
+                    `${currentPlayer.name} har redan ett Second Chance, och alla andra spelare har också redan ett. Enligt reglerna får ingen ha mer än ett — kortet slängs ur spel!`,
+                    [
+                        {
+                            text: 'Ta bort mitt kort istället',
+                            style: 'bg-[#fcf7e6] text-[#1d2144]',
+                            action: () => {
+                                currentCalc.actions.delete('second');
+                                closeModal();
+                                updateCalculatorUI();
+                            }
+                        },
+                        {
+                            text: 'Okej, släng extrakortet',
+                            style: 'bg-[#fbd234] text-[#1d2144] font-black',
+                            action: closeModal
+                        }
+                    ]
+                );
+                return;
+            }
+
+            const buttonsHtml = eligibleTargets.map(({ player, idx }) => `
+                <button type="button" onclick="giveActionToPlayer(${idx}, 'second'); closeModal();" class="btn-retro w-full bg-[#fcf7e6] hover:bg-[#fbd234] text-[#1d2144] font-extrabold text-sm py-2.5 px-3 rounded-2xl flex items-center justify-between">
+                    <span>❤️‍🩹 Ge till ${escapeHtml(player.name)}</span>
+                    <span class="text-xs opacity-70">Välj →</span>
+                </button>
+            `).join('');
+
+            showModal(
+                '❤️‍🩹 Redan ett Second Chance!',
+                `<p class="mb-3">${escapeHtml(currentPlayer.name)} har redan ett extraliv och måste ge bort det nya till en spelare som saknar ett:</p>
+                 <div class="space-y-2">${buttonsHtml}</div>`,
+                [
+                    {
+                        text: 'Ta bort mitt kort',
+                        style: 'bg-[#e75343] text-white',
+                        action: () => {
+                            currentCalc.actions.delete('second');
+                            closeModal();
+                            updateCalculatorUI();
+                        }
+                    },
+                    { text: 'Avbryt', style: 'bg-[#fcf7e6] text-[#1d2144]', action: closeModal }
+                ]
+            );
+        }
+
+        function openGiveActionMenu() {
+            const currentPlayer = state.players[state.activePlayerIndex];
+            const others = state.players
+                .map((p, idx) => ({ player: p, idx }))
+                .filter(({ idx }) => idx !== state.activePlayerIndex);
+
+            if (others.length === 0) {
+                showModal('🎁 Ge bort kort', 'Det finns inga andra spelare att ge kort till.', [
+                    { text: 'Okej', style: 'bg-[#fbd234] text-[#1d2144]', action: closeModal }
+                ]);
+                return;
+            }
+
+            const cardsToGive = [
+                { id: 'freeze', icon: '❄️', name: 'Freeze (Frys spelare)' },
+                { id: 'flip3', icon: '🃏', name: 'Flip Three (Dra 3 kort)' },
+                { id: 'second', icon: '❤️‍🩹', name: 'Second Chance (Extraliv)' }
+            ];
+
+            const html = `
+                <p class="text-xs mb-3">Välj vilket kort <strong>${escapeHtml(currentPlayer.name)}</strong> vill skicka vidare och till vem:</p>
+                <div class="space-y-3 max-h-64 overflow-y-auto pr-0.5">
+                    ${cardsToGive.map(card => `
+                        <div class="bg-[#93d5dc]/40 border-2 border-[#1d2144] rounded-2xl p-2.5">
+                            <div class="font-display text-sm font-bold text-[#1d2144] mb-1.5">${card.icon} ${card.name}</div>
+                            <div class="flex flex-wrap gap-1.5">
+                                ${others.map(({ player, idx }) => {
+                                    const alreadyHasSecond = card.id === 'second' && playerHasSecondChance(player, idx);
+                                    return `
+                                        <button
+                                            type="button"
+                                            ${alreadyHasSecond ? 'disabled' : ''}
+                                            onclick="giveActionToPlayer(${idx}, '${card.id}'); closeModal();"
+                                            class="border-2 border-[#1d2144] px-2.5 py-1 rounded-xl text-xs font-extrabold transition ${alreadyHasSecond ? 'bg-gray-200 text-gray-400 cursor-not-allowed' : 'bg-[#fcf7e6] hover:bg-[#fbd234] text-[#1d2144] shadow-[0_2px_0_#1d2144] active:translate-y-0.5'}"
+                                        >
+                                            ${escapeHtml(player.name)}${alreadyHasSecond ? ' (har redan)' : ''}
+                                        </button>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+
+            showModal('🎁 Ge bort Action-kort', html, [
+                { text: 'Stäng', style: 'bg-[#fcf7e6] text-[#1d2144]', action: closeModal }
+            ]);
+        }
+
+        function giveActionToPlayer(targetIdx, actionId) {
+            const target = state.players[targetIdx];
+            if (!target) return;
+
+            if (actionId === 'second') {
+                if ((target.actions || []).includes('second')) return;
+                const actions = new Set(target.actions || []);
+                actions.add('second');
+                target.actions = Array.from(actions);
+                playSfx('save');
+            } else if (actionId === 'freeze') {
+                const actions = new Set(target.actions || []);
+                actions.add('freeze');
+                target.actions = Array.from(actions);
+                if (target.roundStatus === 'pending') {
+                    target.roundStatus = 'done';
+                }
+                playSfx('freeze');
+            } else if (actionId === 'flip3') {
+                const actions = new Set(target.actions || []);
+                actions.add('flip3');
+                target.actions = Array.from(actions);
+                target.flip3Remaining = (target.flip3Remaining || 0) + 3;
+                playSfx('card');
+            }
+
+            saveState();
+            renderCalculatorView();
+        }
+
+        function clearCurrentCalc() {
+            currentCalc.numbers.clear();
+            currentCalc.modifiers.clear();
+            currentCalc.actions.clear();
+            currentCalc.flip3Remaining = 0;
+            playSfx('card');
+            updateCalculatorUI();
+        }
+
+        function calculateCurrentPoints() {
+            let numSum = 0;
+            currentCalc.numbers.forEach(n => numSum += n);
+
+            const hasX2 = currentCalc.modifiers.has('x2');
+            const hasFlip7 = currentCalc.numbers.size >= 7;
+            let multipliedSum = hasX2 ? numSum * 2 : numSum;
+
+            let bonusPoints = 0;
+            MODIFIERS.forEach(m => {
+                if (m.id === 'flip7') {
+                    if (hasFlip7) bonusPoints += m.val;
+                } else if (m.val && currentCalc.modifiers.has(m.id)) {
+                    bonusPoints += m.val;
+                }
+            });
+
+            return {
+                numSum,
+                hasX2,
+                hasFlip7,
+                bonusPoints,
+                total: multipliedSum + bonusPoints
+            };
+        }
+
+        function updateCalculatorUI() {
+            const calc = calculateCurrentPoints();
+
+            for (let i = 0; i <= 12; i++) {
+                const btn = document.getElementById(`num-btn-${i}`);
+                if (currentCalc.numbers.has(i)) btn.classList.add('selected-num');
+                else btn.classList.remove('selected-num');
+            }
+
+            MODIFIERS.forEach(mod => {
+                const btn = document.getElementById(`mod-btn-${mod.id}`);
+                btn.classList.remove('selected-mod', 'selected-flip7');
+                if (mod.id === 'flip7') {
+                    if (calc.hasFlip7) btn.classList.add('selected-flip7');
+                } else if (currentCalc.modifiers.has(mod.id)) {
+                    btn.classList.add('selected-mod');
+                }
+            });
+
+            ACTION_CARDS.forEach(act => {
+                const btn = document.getElementById(`act-btn-${act.id}`);
+                btn.classList.remove('selected-action', 'selected-freeze');
+                if (currentCalc.actions.has(act.id)) {
+                    btn.classList.add(act.id === 'freeze' ? 'selected-freeze' : 'selected-action');
+                }
+                if (act.id === 'flip3') {
+                    const subSpan = btn.querySelector('span:last-child');
+                    if (subSpan) {
+                        if (currentCalc.flip3Remaining > 0) {
+                            subSpan.textContent = `${currentCalc.flip3Remaining} KORT KVAR!`;
+                        } else if (currentCalc.actions.has('flip3')) {
+                            subSpan.textContent = '3/3 KLARA ✓';
+                        } else {
+                            subSpan.textContent = 'DRA 3 KORT';
+                        }
+                    }
+                }
+            });
+
+            const headerCard = document.getElementById('swipeableHeaderCard');
+            if (currentCalc.actions.has('freeze')) {
+                headerCard.classList.add('frosted-card');
+            } else {
+                headerCard.classList.remove('frosted-card');
+            }
+
+            const scoreEl = document.getElementById('calcLiveScore');
+            if (scoreEl.textContent !== String(calc.total)) {
+                scoreEl.textContent = calc.total;
+                scoreEl.classList.remove('score-pop');
+                void scoreEl.offsetWidth;
+                scoreEl.classList.add('score-pop');
+            }
+
+            const uniqueBadge = document.getElementById('uniqueCountBadge');
+            if (currentCalc.flip3Remaining > 0) {
+                uniqueBadge.textContent = `🃏 Flip 3: ${currentCalc.flip3Remaining} kvar!`;
+                uniqueBadge.style.backgroundColor = '#c084fc';
+                uniqueBadge.style.color = '#ffffff';
+            } else {
+                uniqueBadge.textContent = calc.hasFlip7
+                    ? `🎉 ${currentCalc.numbers.size} kort (FLIP 7!)`
+                    : `${currentCalc.numbers.size} / 7 kort`;
+                uniqueBadge.style.backgroundColor = calc.hasFlip7 ? '#a7d136' : '#fcf7e6';
+                uniqueBadge.style.color = '#1d2144';
+            }
+
+            const formulaEl = document.getElementById('calcFormulaText');
+            if (currentCalc.flip3Remaining > 0) {
+                formulaEl.textContent = `🃏 Klicka i ${currentCalc.flip3Remaining} kort till (eller Bust)`;
+            } else if (currentCalc.numbers.size === 0 && currentCalc.modifiers.size === 0) {
+                formulaEl.textContent = 'Tryck på korten spelaren har';
+            } else {
+                let parts = [];
+                if (calc.hasX2) parts.push(`(${calc.numSum} × 2)`);
+                else parts.push(`${calc.numSum}`);
+                if (calc.bonusPoints > 0) parts.push(`+${calc.bonusPoints} bonus`);
+                formulaEl.textContent = parts.join(' ');
+            }
+
+            // Uppdatera live miniatyr-hand i spelarkortet
+            const handStrip = document.getElementById('liveHandStrip');
+            if (handStrip) {
+                const sortedNums = Array.from(currentCalc.numbers).sort((a, b) => a - b);
+                const activeMods = Array.from(currentCalc.modifiers);
+                if (calc.hasFlip7) activeMods.push('FLIP 7');
+                const activeActs = Array.from(currentCalc.actions);
+
+                if (sortedNums.length === 0 && activeMods.length === 0 && activeActs.length === 0) {
+                    handStrip.classList.add('hidden');
+                    handStrip.innerHTML = '';
+                } else {
+                    handStrip.classList.remove('hidden');
+                    const numHtml = sortedNums.map(n => `
+                        <span class="hand-card-pop inline-flex items-center justify-center min-w-[22px] h-6 px-1 bg-[#fbd234] border-2 border-[#1d2144] rounded-md font-display text-xs font-bold text-[#1d2144] shadow-[0_1.5px_0_#1d2144] shrink-0">
+                            ${n}
+                        </span>
+                    `).join('');
+                    const modHtml = activeMods.map(m => `
+                        <span class="hand-card-pop inline-flex items-center justify-center h-6 px-1.5 ${m === 'FLIP 7' ? 'bg-[#a7d136]' : 'bg-[#70a9d6]'} border-2 border-[#1d2144] rounded-md font-display text-[10px] font-bold text-[#1d2144] shadow-[0_1.5px_0_#1d2144] shrink-0">
+                            ${m}
+                        </span>
+                    `).join('');
+                    const actHtml = activeActs.map(a => {
+                        const icon = a === 'freeze' ? '❄️' : a === 'flip3' ? '🃏' : '❤️‍🩹';
+                        return `<span class="hand-card-pop inline-flex items-center justify-center w-6 h-6 bg-[#c084fc] border-2 border-[#1d2144] rounded-md text-xs shadow-[0_1.5px_0_#1d2144] shrink-0">${icon}</span>`;
+                    }).join('');
+                    handStrip.innerHTML = numHtml + modHtml + actHtml;
+                }
+            }
+        }
+
+        function saveCurrentPlayerSilently() {
+            if (state.activePlayerIndex === null || !state.players[state.activePlayerIndex]) return;
+            const player = state.players[state.activePlayerIndex];
+            const calc = calculateCurrentPoints();
+
+            player.cards = Array.from(currentCalc.numbers);
+            const mods = Array.from(currentCalc.modifiers);
+            if (calc.hasFlip7) mods.push('flip7');
+            player.modifiers = mods;
+            player.actions = Array.from(currentCalc.actions);
+            player.flip3Remaining = currentCalc.flip3Remaining;
+
+            if (player.roundStatus !== 'bust') {
+                player.roundScore = calc.total;
+                if (player.cards.length > 0 || player.modifiers.length > 0 || player.actions.includes('freeze')) {
+                    player.roundStatus = 'done';
+                }
+            }
+            saveState();
+        }
+
+        function savePlayerRoundAndNext() {
+            if (currentCalc.flip3Remaining > 0) {
+                showModal(
+                    '🃏 Flip 3 pågår!',
+                    `Spelaren måste fortfarande dra <strong>${currentCalc.flip3Remaining} kort till</strong> enligt Flip 3-regeln.`,
+                    [
+                        { text: 'Fortsätt klicka kort', style: 'bg-[#fbd234] text-[#1d2144]', action: closeModal },
+                        {
+                            text: '💥 Spelaren åkte ut (Bust)',
+                            style: 'bg-[#e75343] text-white',
+                            action: () => {
+                                closeModal();
+                                currentCalc.flip3Remaining = 0;
+                                markBustAndNext();
+                            }
+                        }
+                    ]
+                );
+                return;
+            }
+
+            const player = state.players[state.activePlayerIndex];
+            const calc = calculateCurrentPoints();
+
+            player.cards = Array.from(currentCalc.numbers);
+            const mods = Array.from(currentCalc.modifiers);
+            if (calc.hasFlip7) mods.push('flip7');
+            player.modifiers = mods;
+            player.actions = Array.from(currentCalc.actions);
+            player.flip3Remaining = 0;
+            player.roundScore = calc.total;
+            player.roundStatus = 'done';
+
+            playSfx('save');
+            saveState();
+            advanceToNextOrList();
+        }
+
+        function markBustAndNext() {
+            if (currentCalc.actions.has('second')) {
+                showModal(
+                    '❤️‍🩹 Använd Second Chance?',
+                    'Spelaren har ett <strong>Second Chance</strong>-kort aktivt! Vill du förbruka extralivet för att överleva istället för att bli Bust?',
+                    [
+                        {
+                            text: '💥 Nej, Bust (0 p)',
+                            style: 'bg-[#e75343] text-white',
+                            action: () => {
+                                closeModal();
+                                executeBust();
+                            }
+                        },
+                        {
+                            text: '❤️‍🩹 Ja, överlev!',
+                            style: 'bg-[#a7d136] text-[#1d2144] font-black',
+                            action: () => {
+                                currentCalc.actions.delete('second');
+                                currentCalc.flip3Remaining = 0;
+                                playSfx('flip7');
+                                showEventToast('❤️‍🩹 SECOND CHANCE RÄDDADE DIG!', '#f472b6', '#1d2144');
+                                closeModal();
+                                updateCalculatorUI();
+                            }
+                        }
+                    ]
+                );
+                return;
+            }
+            executeBust();
+        }
+
+        function executeBust() {
+            const player = state.players[state.activePlayerIndex];
+            player.cards = [];
+            player.modifiers = [];
+            player.actions = Array.from(currentCalc.actions).filter(a => a === 'second');
+            player.flip3Remaining = 0;
+            player.roundScore = 0;
+            player.roundStatus = 'bust';
+
+            playSfx('bust');
+            showEventToast(`💥 ${player.name.toUpperCase()} BUST!`, '#e75343', '#ffffff');
+            saveState();
+            advanceToNextOrList();
+        }
+
+        function advanceToNextOrList() {
+            const nextPending = state.players.findIndex((p, idx) => idx > state.activePlayerIndex && p.roundStatus === 'pending');
+            const anyPending = state.players.findIndex(p => p.roundStatus === 'pending');
+
+            if (nextPending !== -1) {
+                openPlayerCalculator(nextPending);
+            } else if (anyPending !== -1) {
+                openPlayerCalculator(anyPending);
+            } else {
+                state.activePlayerIndex = null;
+                saveState();
+                renderAll();
+            }
+        }
+
+        function commitRoundScores() {
+            const pendingCount = state.players.filter(p => p.roundStatus === 'pending').length;
+            if (pendingCount > 0) {
+                showModal(
+                    'Avsluta runda?',
+                    `${pendingCount} spelare har inte fått poäng ännu och kommer att få 0 poäng för rundan.`,
+                    [
+                        { text: 'Avbryt', style: 'bg-[#fcf7e6] text-[#1d2144]', action: closeModal },
+                        { text: 'Avsluta ändå', style: 'bg-[#a7d136] text-[#1d2144]', action: () => { closeModal(); finalizeRound(); } }
+                    ]
+                );
+            } else {
+                finalizeRound();
+            }
+        }
+
+        function finalizeRound() {
+            const roundEntry = {
+                round: state.round,
+                scores: state.players.map(p => ({
+                    id: p.id,
+                    name: p.name,
+                    delta: p.roundStatus === 'done' ? p.roundScore : 0,
+                    status: p.roundStatus,
+                    total: p.totalScore + (p.roundStatus === 'done' ? p.roundScore : 0)
+                }))
+            };
+            state.history.push(roundEntry);
+
+            state.players.forEach(p => {
+                if (p.roundStatus === 'done') {
+                    p.totalScore += p.roundScore;
+                }
+                p.roundScore = 0;
+                p.roundStatus = 'pending';
+                p.cards = [];
+                p.modifiers = [];
+                p.actions = [];
+                p.flip3Remaining = 0;
+            });
+
+            state.round += 1;
+            state.activePlayerIndex = null;
+            playSfx('flip7');
+            saveState();
+            renderAll();
+        }
+
+        // --- RUNDHISTORIK & ÅNGRA ---
+        function openHistoryModal() {
+            if (!state.history || state.history.length === 0) {
+                showModal('📜 Rundhistorik', 'Inga avslutade rundor ännu. Spela klart Runda 1 för att se loggen!', [
+                    { text: 'Stäng', style: 'bg-[#fbd234] text-[#1d2144]', action: closeModal }
+                ]);
+                return;
+            }
+
+            const html = `
+                <div class="max-h-60 overflow-y-auto space-y-2 pr-1">
+                    ${[...state.history].reverse().map(entry => `
+                        <div class="bg-white border-2 border-[#1d2144] rounded-2xl p-2.5">
+                            <div class="text-xs font-black text-[#007d85] uppercase mb-1">Runda ${entry.round}</div>
+                            <div class="space-y-1">
+                                ${entry.scores.map(s => `
+                                    <div class="flex justify-between text-xs font-bold">
+                                        <span>${escapeHtml(s.name)}</span>
+                                        <span>${s.status === 'bust' ? '💥 0 p' : `+${s.delta} p`} <span class="opacity-60">(${s.total})</span></span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+
+            showModal('📜 Rundhistorik', html, [
+                {
+                    text: '↩ Ångra senaste runda',
+                    style: 'bg-[#e75343] text-white',
+                    action: () => {
+                        undoLastRound();
+                        closeModal();
+                    }
+                },
+                { text: 'Stäng', style: 'bg-[#fbd234] text-[#1d2144]', action: closeModal }
+            ]);
+        }
+
+        function undoLastRound() {
+            const last = state.history.pop();
+            if (!last) return;
+            state.round = last.round;
+            state.players.forEach(p => {
+                const prev = last.scores.find(s => s.id === p.id);
+                if (prev) {
+                    p.totalScore = Math.max(0, p.totalScore - prev.delta);
+                }
+                p.roundScore = 0;
+                p.roundStatus = 'pending';
+                p.cards = [];
+                p.modifiers = [];
+                p.actions = [];
+                p.flip3Remaining = 0;
+            });
+            playSfx('card');
+            saveState();
+            renderAll();
+        }
+
+        // --- MODAL & ÅTERSTÄLLNING ---
+        function showModal(title, messageHtml, buttons) {
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalMessage').innerHTML = messageHtml;
+            const btnContainer = document.getElementById('modalButtons');
+            btnContainer.innerHTML = '';
+
+            buttons.forEach(b => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = b.text;
+                btn.className = `btn-retro font-extrabold text-xs px-4 py-2.5 rounded-xl ${b.style}`;
+                btn.onclick = b.action;
+                btnContainer.appendChild(btn);
+            });
+
+            document.getElementById('customModal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('customModal').classList.add('hidden');
+        }
+
+        function confirmResetModal() {
+            showModal(
+                'Starta nytt spel?',
+                'Vill du nollställa poängen (behålla spelarna) eller börja om helt från början?',
+                [
+                    { text: 'Avbryt', style: 'bg-[#fcf7e6] text-[#1d2144]', action: closeModal },
+                    {
+                        text: 'Nollställ poäng',
+                        style: 'bg-[#fbd234] text-[#1d2144]',
+                        action: () => {
+                            state.players.forEach(p => {
+                                p.totalScore = 0;
+                                p.roundScore = 0;
+                                p.roundStatus = 'pending';
+                                p.cards = [];
+                                p.modifiers = [];
+                                p.actions = [];
+                                p.flip3Remaining = 0;
+                            });
+                            state.round = 1;
+                            state.history = [];
+                            state.activePlayerIndex = null;
+                            state.celebrated200 = false;
+                            closeModal();
+                            saveState();
+                            renderAll();
+                        }
+                    },
+                    {
+                        text: 'Ny spelargrupp',
+                        style: 'bg-[#e75343] text-white',
+                        action: () => {
+                            state = {
+                                players: [],
+                                round: 1,
+                                history: [],
+                                soundEnabled: state.soundEnabled,
+                                gameStarted: false,
+                                activePlayerIndex: null,
+                                celebrated200: false
+                            };
+                            closeModal();
+                            saveState();
+                            renderAll();
+                        }
+                    }
+                ]
+            );
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            })[m]);
+        }
+
+        function init() {
+            loadState();
+            updateSoundButton();
+            buildKeypadButtons();
+            setupSwipeGestures();
+            renderAll();
+        }
+
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
